@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="POWER PLAY Housing Helper - Credit dispute forms, budget calculator, and housing resources">
+  <meta name="theme-color" content="#0e6efb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="POWER PLAY">
+  
+  <title>POWER PLAY Housing Helper</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- jsPDF for PDF generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  
+  <!-- Chart.js for budget visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+  
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAABjElEQVR4nO2WP0vDQBjGn0uKBQVxcHBwEhcHQXDRr+Dg4ODo5ODgJA4ODkLB0U/g4CAiDg4ODg5+AEEQBKGDgyAIDkIR/FPxXuRCmnqXtCZN/cEDgdzd+zy/vLm7ANu2/RcCcALAIwCfACoAlrW7rN2H9jOu/V4AONYA6QAYAS8BuNCeMW3bh7Ylgpk6IXMABv1+M8z4uPEzuiaXAA74zXmNHzN+RgdAUwQzuieXNGfUB8BQrBPG8vMA7HoBGNU7YSyfBmDXC8CY/gVjecgLwKRhJl7UcxWACU0bNczEs7ongCm9E8byCQCmPQFM650wlgcBSBkAJDVtQuNTACQNABb1LhjLgwCkDQCSGp/S+IxmswTAogFAQuOTGp/V/CUAFg0BxDU+rvF5zV8GYFETIE7zcY0vafwqAKsaADGaj2l8VePXAFj3ABjR+IjGNzR+E4AtD4BhjQ9rfEvjtwHY9QDY0/gdjd8HYN8HwAEAhwAcAXAMwAkApwCcAXAOwIX2XGr3lXZfG+d/q+3/gwDAF3dXvuTC6uMMAAAAAElFTkSuQmCC">
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: #f7f9fc;
+      -webkit-font-smoothing: antialiased;
+    }
+    
+    .app-container {
+      max-width: 100vw;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+      z-index: 1000;
+    }
+    
+    .content-area {
+      flex: 1;
+      padding-bottom: 80px;
+      overflow-y: auto;
+    }
+    
+    .nav-item {
+      transition: all 0.3s ease;
+    }
+    
+    .nav-item:hover {
+      background: #f0f4ff;
+    }
+    
+    .nav-item.active {
+      color: #0e6efb;
+      background: #f0f4ff;
+    }
+    
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+    
+    .btn-primary {
+      background: #0e6efb;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+      background: #0c5dd6;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(14, 110, 251, 0.3);
+    }
+    
+    .btn-secondary {
+      background: white;
+      color: #0e6efb;
+      border: 2px solid #0e6efb;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-secondary:hover {
+      background: #f0f4ff;
+    }
+    
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e0e6ed;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+    }
+    
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #0e6efb;
+      box-shadow: 0 0 0 3px rgba(14, 110, 251, 0.1);
+    }
+    
+    .form-section {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    
+    .hidden {
+      display: none !important;
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.3s ease-in;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 20px;
+    }
+    
+    .modal-content {
+      background: white;
+      border-radius: 16px;
+      max-width: 500px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    
+    .progress-ring {
+      transform: rotate(-90deg);
+    }
+    
+    .budget-chart {
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    
+    @media (max-width: 768px) {
+      .content-area {
+        padding: 12px;
+      }
+    }
+    
+    .install-prompt {
+      position: fixed;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: white;
+      padding: 16px 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      z-index: 999;
+      max-width: 90%;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-container"></div>
+
+  <script>
+    // ===== APP STATE MANAGEMENT =====
+    const AppState = {
+      currentScreen: 'home',
+      userData: {},
+      forms: {
+        equifax: null,
+        experian: null,
+        transunion: null,
+        metro2: null,
+        edge: null
+      },
+      budget: {
+        income: 0,
+        expenses: []
+      }
+    };
+
+    // ===== UTILITY FUNCTIONS =====
+    const Utils = {
+      formatCurrency(value) {
+        return new Intl.NumberFormat('en-US', {
+          style: 'currency',
+          currency: 'USD'
+        }).format(value);
+      },
+      
+      formatDate(date) {
+        return new Date(date).toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+      },
+      
+      saveToLocalStorage(key, data) {
+        try {
+          localStorage.setItem(key, JSON.stringify(data));
+        } catch (e) {
+          console.error('Failed to save to localStorage', e);
+        }
+      },
+      
+      getFromLocalStorage(key) {
+        try {
+          const data = localStorage.getItem(key);
+          return data ? JSON.parse(data) : null;
+        } catch (e) {
+          console.error('Failed to get from localStorage', e);
+          return null;
+        }
+      },
+      
+      showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `fixed top-4 right-4 px-6 py-4 rounded-lg shadow-lg text-white z-50 fade-in`;
+        toast.style.background = type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#0e6efb';
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          setTimeout(() => toast.remove(), 300);
+        }, 3000);
+      }
+    };
+
+    // ===== PDF GENERATION =====
+    const PDFGenerator = {
+      async generateEquifaxPDF(data) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        // Header
+        doc.setFontSize(20);
+        doc.setTextColor(14, 110, 251);
+        doc.text('Equifax Housing Dispute', 105, 20, { align: 'center' });
+        
+        // Personal Information
+        doc.setFontSize(14);
+        doc.setTextColor(0, 0, 0);
+        doc.text('Personal Information', 20, 40);
+        doc.setFontSize(11);
+        doc.text(`Name: ${data.firstName} ${data.lastName}`, 20, 50);
+        doc.text(`SSN: ${data.ssn}`, 20, 57);
+        doc.text(`Address: ${data.currentAddress}`, 20, 64);
+        doc.text(`${data.city}, ${data.state} ${data.zip}`, 20, 71);
+        doc.text(`Phone: ${data.phone}`, 20, 78);
+        doc.text(`Email: ${data.email}`, 20, 85);
+        
+        // Dispute Details
+        doc.setFontSize(14);
+        doc.text('Dispute Details', 20, 100);
+        doc.setFontSize(11);
+        doc.text(`Dispute Type: ${data.disputeType || 'General'}`, 20, 110);
+        doc.text(`Reason: ${data.disputeReason || 'Not specified'}`, 20, 117);
+        
+        const explanation = doc.splitTextToSize(data.disputeExplanation || 'No explanation provided', 170);
+        doc.text('Explanation:', 20, 124);
+        doc.text(explanation, 20, 131);
+        
+        // Account Information
+        if (data.accountNumber) {
+          const yPos = 131 + (explanation.length * 7) + 10;
+          doc.setFontSize(14);
+          doc.text('Account Information', 20, yPos);
+          doc.setFontSize(11);
+          doc.text(`Account Number: ${data.accountNumber}`, 20, yPos + 10);
+          if (data.creditorName) {
+            doc.text(`Creditor: ${data.creditorName}`, 20, yPos + 17);
+          }
+        }
+        
+        // Footer
+        doc.setFontSize(9);
+        doc.setTextColor(100, 100, 100);
+        doc.text('Generated by POWER PLAY Housing Helper', 105, 280, { align: 'center' });
+        doc.text(`Generated on ${Utils.formatDate(new Date())}`, 105, 285, { align: 'center' });
+        
+        doc.save('Equifax-Dispute-Form.pdf');
+        Utils.showToast('PDF generated successfully!', 'success');
+      },
+      
+      async generateMetro2PDF(data) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        doc.setFontSize(20);
+        doc.setTextColor(14, 110, 251);
+        doc.text('METRO 2 Compliance Verification', 105, 20, { align: 'center' });
+        
+        doc.setFontSize(14);
+        doc.setTextColor(0, 0, 0);
+        doc.text('Consumer Information', 20, 40);
+        doc.setFontSize(11);
+        doc.text(`Name: ${data.firstName} ${data.lastName}`, 20, 50);
+        doc.text(`SSN: ${data.ssn}`, 20, 57);
+        doc.text(`Address: ${data.currentAddress}`, 20, 64);
+        doc.text(`${data.city}, ${data.state} ${data.zip}`, 20, 71);
+        
+        doc.setFontSize(14);
+        doc.text('Reporting Institution', 20, 90);
+        doc.setFontSize(11);
+        doc.text(`Institution: ${data.institutionName}`, 20, 100);
+        doc.text(`METRO 2 Code: ${data.metro2Code}`, 20, 107);
+        doc.text(`Report Frequency: ${data.reportFrequency}`, 20, 114);
+        
+        doc.setFontSize(14);
+        doc.text('Account Information', 20, 130);
+        doc.setFontSize(11);
+        doc.text(`Account Number: ${data.accountNumber}`, 20, 140);
+        doc.text(`Account Status: ${data.accountStatus}`, 20, 147);
+        
+        if (data.disputedFields && data.disputedFields.length > 0) {
+          doc.setFontSize(14);
+          doc.text('Disputed Fields', 20, 165);
+          doc.setFontSize(10);
+          
+          let yPos = 175;
+          data.disputedFields.forEach((field, idx) => {
+            if (yPos > 270) {
+              doc.addPage();
+              yPos = 20;
+            }
+            doc.text(`${idx + 1}. ${field.fieldName}`, 20, yPos);
+            doc.text(`   Reported: ${field.reportedValue}`, 20, yPos + 5);
+            doc.text(`   Correct: ${field.correctValue}`, 20, yPos + 10);
+            yPos += 20;
+          });
+        }
+        
+        doc.setFontSize(9);
+        doc.setTextColor(100, 100, 100);
+        doc.text('Generated by POWER PLAY Housing Helper', 105, 280, { align: 'center' });
+        doc.text(`Generated on ${Utils.formatDate(new Date())}`, 105, 285, { align: 'center' });
+        
+        doc.save('METRO2-Compliance-Form.pdf');
+        Utils.showToast('PDF generated successfully!', 'success');
+      },
+      
+      async generateBudgetPDF(budgetData) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        doc.setFontSize(20);
+        doc.setTextColor(14, 110, 251);
+        doc.text('Budget Analysis Report', 105, 20, { align: 'center' });
+        
+        doc.setFontSize(14);
+        doc.setTextColor(0, 0, 0);
+        doc.text('Income & Expenses', 20, 40);
+        doc.setFontSize(11);
+        doc.text(`Monthly Income: ${Utils.formatCurrency(budgetData.income)}`, 20, 50);
+        
+        const totalExpenses = budgetData.expenses.reduce((sum, exp) => sum + parseFloat(exp.amount || 0), 0);
+        doc.text(`Total Expenses: ${Utils.formatCurrency(totalExpenses)}`, 20, 57);
+        doc.text(`Remaining: ${Utils.formatCurrency(budgetData.income - totalExpenses)}`, 20, 64);
+        
+        doc.setFontSize(14);
+        doc.text('Expense Breakdown', 20, 80);
+        doc.setFontSize(10);
+        
+        let yPos = 90;
+        budgetData.expenses.forEach((expense, idx) => {
+          if (yPos > 270) {
+            doc.addPage();
+            yPos = 20;
+          }
+          doc.text(`${expense.category}: ${Utils.formatCurrency(expense.amount)}`, 20, yPos);
+          yPos += 7;
+        });
+        
+        doc.setFontSize(9);
+        doc.setTextColor(100, 100, 100);
+        doc.text('Generated by POWER PLAY Housing Helper', 105, 280, { align: 'center' });
+        doc.text(`Generated on ${Utils.formatDate(new Date())}`, 105, 285, { align: 'center' });
+        
+        doc.save('Budget-Report.pdf');
+        Utils.showToast('Budget PDF generated!', 'success');
+      }
+    };
+
+    // ===== COMPONENT LIBRARY =====
+    const Components = {
+      navigationBar() {
+        return `
+          <nav class="bottom-nav">
+            <div class="flex justify-around items-center h-16">
+              <button onclick="App.navigate('home')" class="nav-item flex-1 flex flex-col items-center justify-center h-full ${AppState.currentScreen === 'home' ? 'active' : ''}">
+                <i class="fas fa-home text-xl mb-1"></i>
+                <span class="text-xs">Home</span>
+              </button>
+              <button onclick="App.navigate('forms')" class="nav-item flex-1 flex flex-col items-center justify-center h-full ${AppState.currentScreen === 'forms' ? 'active' : ''}">
+                <i class="fas fa-file-alt text-xl mb-1"></i>
+                <span class="text-xs">Forms</span>
+              </button>
+              <button onclick="App.navigate('budget')" class="nav-item flex-1 flex flex-col items-center justify-center h-full ${AppState.currentScreen === 'budget' ? 'active' : ''}">
+                <i class="fas fa-calculator text-xl mb-1"></i>
+                <span class="text-xs">Budget</span>
+              </button>
+              <button onclick="App.navigate('resources')" class="nav-item flex-1 flex flex-col items-center justify-center h-full ${AppState.currentScreen === 'resources' ? 'active' : ''}">
+                <i class="fas fa-book text-xl mb-1"></i>
+                <span class="text-xs">Resources</span>
+              </button>
+              <button onclick="App.navigate('profile')" class="nav-item flex-1 flex flex-col items-center justify-center h-full ${AppState.currentScreen === 'profile' ? 'active' : ''}">
+                <i class="fas fa-user text-xl mb-1"></i>
+                <span class="text-xs">Profile</span>
+              </button>
+            </div>
+          </nav>
+        `;
+      }
+    };
+
+    // ===== SCREENS =====
+    const Screens = {
+      home() {
+        return `
+          <div class="content-area fade-in">
+            <div class="bg-gradient-to-br from-blue-500 to-blue-700 text-white p-8 rounded-b-3xl shadow-lg mb-6">
+              <h1 class="text-3xl font-bold mb-2">POWER PLAY</h1>
+              <p class="text-blue-100 text-lg">Housing Helper App</p>
+            </div>
+            
+            <div class="px-4 space-y-4">
+              <div class="card p-6">
+                <h2 class="text-2xl font-bold mb-4 text-gray-800">Welcome!</h2>
+                <p class="text-gray-600 mb-4">
+                  Get a free eligibility check, generate dispute PDFs, verify METRO 2 compliance, 
+                  and build a tenant-advantage profile.
+                </p>
+                <button onclick="App.navigate('forms')" class="btn-primary w-full">
+                  <i class="fas fa-rocket mr-2"></i>Start Creating Forms
+                </button>
+              </div>
+              
+              <div class="card p-6">
+                <h3 class="text-xl font-bold mb-3 text-gray-800 flex items-center">
+                  <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                  Available Forms
+                </h3>
+                <div class="space-y-2 text-gray-700">
+                  <div class="flex items-center">
+                    <i class="fas fa-chevron-right text-blue-500 mr-2"></i>
+                    <span>Equifax Housing Dispute</span>
+                  </div>
+                  <div class="flex items-center">
+                    <i class="fas fa-chevron-right text-blue-500 mr-2"></i>
+                    <span>Experian Screening Dispute</span>
+                  </div>
+                  <div class="flex items-center">
+                    <i class="fas fa-chevron-right text-blue-500 mr-2"></i>
+                    <span>TransUnion Dispute</span>
+                  </div>
+                  <div class="flex items-center">
+                    <i class="fas fa-chevron-right text-blue-500 mr-2"></i>
+                    <span>METRO 2 Compliance</span>
+                  </div>
+                  <div class="flex items-center">
+                    <i class="fas fa-chevron-right text-blue-500 mr-2"></i>
+                    <span>Tenant Advantage Profile</span>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="card p-6 bg-gradient-to-r from-purple-50 to-blue-50">
+                <h3 class="text-xl font-bold mb-3 text-gray-800">
+                  <i class="fas fa-lightbulb text-yellow-500 mr-2"></i>
+                  How It Works
+                </h3>
+                <ol class="space-y-3 text-gray-700">
+                  <li class="flex items-start">
+                    <span class="bg-blue-500 text-white rounded-full w-6 h-6 flex items-center justify-center mr-3 flex-shrink-0 mt-0.5">1</span>
+                    <span>Choose a form that matches your need</span>
+                  </li>
+                  <li class="flex items-start">
+                    <span class="bg-blue-500 text-white rounded-full w-6 h-6 flex items-center justify-center mr-3 flex-shrink-0 mt-0.5">2</span>
+                    <span>Fill in your information carefully</span>
+                  </li>
+                  <li class="flex items-start">
+                    <span class="bg-blue-500 text-white rounded-full w-6 h-6 flex items-center justify-center mr-3 flex-shrink-0 mt-0.5">3</span>
+                    <span>Review all details for accuracy</span>
+                  </li>
+                  <li class="flex items-start">
+                    <span class="bg-blue-500 text-white rounded-full w-6 h-6 flex items-center justify-center mr-3 flex-shrink-0 mt-0.5">4</span>
+                    <span>Generate and download PDF</span>
+                  </li>
+                  <li class="flex items-start">
+                    <span class="bg-blue-500 text-white rounded-full w-6 h-6 flex items-center justify-center mr-3 flex-shrink-0 mt-0.5">5</span>
+                    <span>Submit to credit bureaus or landlords</span>
+                  </li>
+                </ol>
+              </div>
+              
+              <div class="grid grid-cols-2 gap-4">
+                <button onclick="App.navigate('budget')" class="card p-4 text-center hover:shadow-lg transition">
+                  <i class="fas fa-calculator text-3xl text-green-500 mb-2"></i>
+                  <p class="font-semibold text-gray-700">Budget Tool</p>
+                </button>
+                <button onclick="App.navigate('resources')" class="card p-4 text-center hover:shadow-lg transition">
+                  <i class="fas fa-book-open text-3xl text-purple-500 mb-2"></i>
+                  <p class="font-semibold text-gray-700">Resources</p>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+      
+      forms() {
+        const forms = [
+          {
+            id: 'equifax',
+            title: 'Equifax Housing Dispute',
+            description: 'Dispute rental & eviction errors with Equifax',
+            icon: 'fa-shield-alt',
+            color: 'from-red-400 to-red-600'
+          },
+          {
+            id: 'experian',
+            title: 'Experian Tenant Screening',
+            description: 'Challenge screening report inaccuracies',
+            icon: 'fa-search',
+            color: 'from-teal-400 to-teal-600'
+          },
+          {
+            id: 'transunion',
+            title: 'TransUnion Rental History',
+            description: 'Correct rental history with TransUnion',
+            icon: 'fa-history',
+            color: 'from-blue-400 to-blue-600'
+          },
+          {
+            id: 'metro2',
+            title: 'METRO 2 Compliance',
+            description: 'Verify accuracy of credit data reporting',
+            icon: 'fa-check-double',
+            color: 'from-purple-400 to-purple-600'
+          },
+          {
+            id: 'edge',
+            title: 'Tenant Advantage Profile',
+            description: 'Stand out in screening software',
+            icon: 'fa-star',
+            color: 'from-yellow-400 to-yellow-600'
+          }
+        ];
+        
+        return `
+          <div class="content-area fade-in">
+            <div class="bg-white p-6 shadow-sm mb-4">
+              <h1 class="text-2xl font-bold text-gray-800">Document Generator</h1>
+              <p class="text-gray-600 mt-1">Create and download your dispute forms</p>
+            </div>
+            
+            <div class="px-4 space-y-4">
+              ${forms.map(form => `
+                <div class="card overflow-hidden">
+                  <div class="bg-gradient-to-r ${form.color} p-4 text-white">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center">
+                        <i class="fas ${form.icon} text-3xl mr-4"></i>
+                        <div>
+                          <h3 class="text-lg font-bold">${form.title}</h3>
+                          <p class="text-sm opacity-90">${form.description}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="p-4">
+                    <button onclick="App.openForm('${form.id}')" class="btn-primary w-full">
+                      <i class="fas fa-edit mr-2"></i>Create Form
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+              
+              <div class="card p-6 bg-blue-50">
+                <h3 class="font-bold text-lg mb-3 text-gray-800">
+                  <i class="fas fa-info-circle text-blue-500 mr-2"></i>
+                  Important Information
+                </h3>
+                <ul class="space-y-2 text-gray-700 text-sm">
+                  <li class="flex items-start">
+                    <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                    <span>All forms comply with FCRA requirements</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                    <span>Download forms as PDF for printing or emailing</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                    <span>Keep copies of all submitted documents</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                    <span>Credit bureaus have 30-45 days to respond</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+      
+      budget() {
+        const budget = Utils.getFromLocalStorage('budget') || { income: 0, expenses: [] };
+        const totalExpenses = budget.expenses.reduce((sum, exp) => sum + parseFloat(exp.amount || 0), 0);
+        const remaining = budget.income - totalExpenses;
+        const percentUsed = budget.income > 0 ? (totalExpenses / budget.income * 100).toFixed(1) : 0;
+        
+        return `
+          <div class="content-area fade-in">
+            <div class="bg-gradient-to-br from-green-500 to-green-700 text-white p-6 rounded-b-3xl shadow-lg mb-4">
+              <h1 class="text-2xl font-bold mb-2">Budget Calculator</h1>
+              <p class="text-green-100">Track your income and expenses</p>
+            </div>
+            
+            <div class="px-4 space-y-4">
+              <!-- Income Section -->
+              <div class="form-section">
+                <h3 class="text-lg font-bold mb-4 text-gray-800">
+                  <i class="fas fa-dollar-sign text-green-500 mr-2"></i>
+                  Monthly Income
+                </h3>
+                <div class="flex gap-2">
+                  <input 
+                    type="number" 
+                    id="monthlyIncome" 
+                    placeholder="Enter monthly income"
+                    value="${budget.income || ''}"
+                    class="flex-1"
+                  >
+                  <button onclick="Budget.saveIncome()" class="btn-primary">
+                    <i class="fas fa-save"></i>
+                  </button>
+                </div>
+              </div>
+              
+              <!-- Budget Overview -->
+              <div class="card p-6 bg-gradient-to-br from-blue-50 to-purple-50">
+                <h3 class="text-lg font-bold mb-4 text-gray-800">Budget Overview</h3>
+                <div class="grid grid-cols-3 gap-4 text-center mb-4">
+                  <div>
+                    <p class="text-gray-600 text-sm">Income</p>
+                    <p class="text-xl font-bold text-green-600">${Utils.formatCurrency(budget.income)}</p>
+                  </div>
+                  <div>
+                    <p class="text-gray-600 text-sm">Expenses</p>
+                    <p class="text-xl font-bold text-red-600">${Utils.formatCurrency(totalExpenses)}</p>
+                  </div>
+                  <div>
+                    <p class="text-gray-600 text-sm">Remaining</p>
+                    <p class="text-xl font-bold ${remaining >= 0 ? 'text-green-600' : 'text-red-600'}">
+                      ${Utils.formatCurrency(remaining)}
+                    </p>
+                  </div>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
+                  <div 
+                    class="h-full transition-all duration-500 ${percentUsed > 100 ? 'bg-red-500' : percentUsed > 80 ? 'bg-yellow-500' : 'bg-green-500'}"
+                    style="width: ${Math.min(percentUsed, 100)}%"
+                  ></div>
+                </div>
+                <p class="text-center text-sm text-gray-600 mt-2">${percentUsed}% of income used</p>
+              </div>
+              
+              <!-- Add Expense -->
+              <div class="form-section">
+                <h3 class="text-lg font-bold mb-4 text-gray-800">
+                  <i class="fas fa-plus-circle text-blue-500 mr-2"></i>
+                  Add Expense
+                </h3>
+                <div class="space-y-3">
+                  <select id="expenseCategory" class="w-full">
+                    <option value="">Select Category</option>
+                    <option value="Rent/Mortgage">🏠 Rent/Mortgage</option>
+                    <option value="Utilities">💡 Utilities</option>
+                    <option value="Groceries">🛒 Groceries</option>
+                    <option value="Transportation">🚗 Transportation</option>
+                    <option value="Insurance">🛡️ Insurance</option>
+                    <option value="Healthcare">⚕️ Healthcare</option>
+                    <option value="Debt Payments">💳 Debt Payments</option>
+                    <option value="Entertainment">🎬 Entertainment</option>
+                    <option value="Savings">💰 Savings</option>
+                    <option value="Other">📋 Other</option>
+                  </select>
+                  <input 
+                    type="number" 
+                    id="expenseAmount" 
+                    placeholder="Amount"
+                    step="0.01"
+                  >
+                  <button onclick="Budget.addExpense()" class="btn-primary w-full">
+                    <i class="fas fa-plus mr-2"></i>Add Expense
+                  </button>
+                </div>
+              </div>
+              
+              <!-- Expense List -->
+              <div class="form-section">
+                <h3 class="text-lg font-bold mb-4 text-gray-800">
+                  <i class="fas fa-list text-purple-500 mr-2"></i>
+                  Your Expenses
+                </h3>
+                <div id="expenseList" class="space-y-2">
+                  ${budget.expenses.length === 0 ? 
+                    '<p class="text-gray-500 text-center py-4">No expenses added yet</p>' :
+                    budget.expenses.map((exp, idx) => `
+                      <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div class="flex-1">
+                          <p class="font-semibold text-gray-800">${exp.category}</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                          <p class="font-bold text-gray-700">${Utils.formatCurrency(exp.amount)}</p>
+                          <button onclick="Budget.removeExpense(${idx})" class="text-red-500 hover:text-red-700">
+                            <i class="fas fa-trash"></i>
+                          </button>
+                        </div>
+                      </div>
+                    `).join('')
+                  }
+                </div>
+              </div>
+              
+              <!-- Budget Chart -->
+              ${budget.expenses.length > 0 ? `
+                <div class="form-section">
+                  <h3 class="text-lg font-bold mb-4 text-gray-800">Expense Breakdown</h3>
+                  <div class="budget-chart">
+                    <canvas id="budgetChart"></canvas>
+                  </div>
+                </div>
+              ` : ''}
+              
+              <!-- Actions -->
+              <div class="grid grid-cols-2 gap-4">
+                <button onclick="Budget.generatePDF()" class="btn-primary">
+                  <i class="fas fa-file-pdf mr-2"></i>Export PDF
+                </button>
+                <button onclick="Budget.reset()" class="btn-secondary">
+                  <i class="fas fa-redo mr-2"></i>Reset
+                </button>
+              </div>
+              
+              <!-- Tips -->
+              <div class="card p-6 bg-yellow-50">
+                <h3 class="font-bold text-lg mb-3 text-gray-800">
+                  <i class="fas fa-lightbulb text-yellow-500 mr-2"></i>
+                  Budgeting Tips
+                </h3>
+                <ul class="space-y-2 text-gray-700 text-sm">
+                  <li class="flex items-start">
+                    <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                    <span>Keep housing costs under 30% of income</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                    <span>Build an emergency fund of 3-6 months expenses</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                    <span>Track all expenses for accurate budgeting</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                    <span>Review and adjust your budget monthly</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+      
+      resources() {
+        return `
+          <div class="content-area fade-in">
+            <div class="bg-gradient-to-br from-purple-500 to-purple-700 text-white p-6 rounded-b-3xl shadow-lg mb-4">
+              <h1 class="text-2xl font-bold mb-2">Resources & Guides</h1>
+              <p class="text-purple-100">Learn about your rights and options</p>
+            </div>
+            
+            <div class="px-4 space-y-4">
+              <div class="card p-6">
+                <h3 class="text-xl font-bold mb-4 text-gray-800">
+                  <i class="fas fa-book-open text-purple-500 mr-2"></i>
+                  Credit Report Rights
+                </h3>
+                <div class="space-y-3 text-gray-700">
+                  <div class="p-3 bg-purple-50 rounded-lg">
+                    <h4 class="font-semibold mb-2">Fair Credit Reporting Act (FCRA)</h4>
+                    <p class="text-sm">You have the right to dispute inaccurate information on your credit report. Credit bureaus must investigate within 30 days.</p>
+                  </div>
+                  <div class="p-3 bg-purple-50 rounded-lg">
+                    <h4 class="font-semibold mb-2">Free Credit Reports</h4>
+                    <p class="text-sm">Get a free credit report from each bureau annually at AnnualCreditReport.com</p>
+                  </div>
+                  <div class="p-3 bg-purple-50 rounded-lg">
+                    <h4 class="font-semibold mb-2">Dispute Process</h4>
+                    <p class="text-sm">Send disputes in writing via certified mail. Keep copies of all correspondence.</p>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="card p-6">
+                <h3 class="text-xl font-bold mb-4 text-gray-800">
+                  <i class="fas fa-home text-blue-500 mr-2"></i>
+                  Housing Assistance Programs
+                </h3>
+                <div class="space-y-3">
+                  <a href="https://www.hud.gov" target="_blank" class="block p-3 bg-blue-50 rounded-lg hover:bg-blue-100 transition">
+                    <h4 class="font-semibold text-blue-700">HUD Resources</h4>
+                    <p class="text-sm text-gray-600">U.S. Department of Housing and Urban Development</p>
+                  </a>
+                  <a href="https://www.benefits.gov/categories/Housing%20Assistance" target="_blank" class="block p-3 bg-blue-50 rounded-lg hover:bg-blue-100 transition">
+                    <h4 class="font-semibold text-blue-700">Benefits.gov</h4>
+                    <p class="text-sm text-gray-600">Find housing assistance programs</p>
+                  </a>
+                </div>
+              </div>
+              
+              <div class="card p-6">
+                <h3 class="text-xl font-bold mb-4 text-gray-800">
+                  <i class="fas fa-phone text-green-500 mr-2"></i>
+                  Contact Information
+                </h3>
+                <div class="space-y-3 text-gray-700">
+                  <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                    <i class="fas fa-building text-red-500 mr-3 text-xl"></i>
+                    <div>
+                      <p class="font-semibold">Equifax</p>
+                      <p class="text-sm">1-800-685-1111</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                    <i class="fas fa-building text-teal-500 mr-3 text-xl"></i>
+                    <div>
+                      <p class="font-semibold">Experian</p>
+                      <p class="text-sm">1-888-397-3742</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                    <i class="fas fa-building text-blue-500 mr-3 text-xl"></i>
+                    <div>
+                      <p class="font-semibold">TransUnion</p>
+                      <p class="text-sm">1-800-916-8800</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="card p-6 bg-gradient-to-br from-orange-50 to-red-50">
+                <h3 class="text-xl font-bold mb-4 text-gray-800">
+                  <i class="fas fa-exclamation-triangle text-orange-500 mr-2"></i>
+                  Important Deadlines
+                </h3>
+                <ul class="space-y-2 text-gray-700">
+                  <li class="flex items-start">
+                    <i class="fas fa-clock text-orange-500 mr-2 mt-1"></i>
+                    <span>Credit bureaus have <strong>30 days</strong> to investigate disputes</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fas fa-clock text-orange-500 mr-2 mt-1"></i>
+                    <span>Most negative items remain for <strong>7 years</strong></span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fas fa-clock text-orange-500 mr-2 mt-1"></i>
+                    <span>Bankruptcies can remain for <strong>10 years</strong></span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+      
+      profile() {
+        const savedProfile = Utils.getFromLocalStorage('userProfile') || {};
+        
+        return `
+          <div class="content-area fade-in">
+            <div class="bg-gradient-to-br from-gray-700 to-gray-900 text-white p-6 rounded-b-3xl shadow-lg mb-4">
+              <div class="flex items-center">
+                <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center text-gray-700 text-3xl font-bold mr-4">
+                  ${savedProfile.name ? savedProfile.name[0].toUpperCase() : 'U'}
+                </div>
+                <div>
+                  <h1 class="text-2xl font-bold">${savedProfile.name || 'Your Profile'}</h1>
+                  <p class="text-gray-300">${savedProfile.email || 'user@example.com'}</p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="px-4 space-y-4">
+              <div class="form-section">
+                <h3 class="text-lg font-bold mb-4 text-gray-800">
+                  <i class="fas fa-user-edit text-blue-500 mr-2"></i>
+                  Personal Information
+                </h3>
+                <div class="space-y-3">
+                  <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Full Name</label>
+                    <input type="text" id="profileName" value="${savedProfile.name || ''}" placeholder="John Doe">
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Email</label>
+                    <input type="email" id="profileEmail" value="${savedProfile.email || ''}" placeholder="john@example.com">
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Phone</label>
+                    <input type="tel" id="profilePhone" value="${savedProfile.phone || ''}" placeholder="(555) 123-4567">
+                  </div>
+                  <button onclick="Profile.saveProfile()" class="btn-primary w-full">
+                    <i class="fas fa-save mr-2"></i>Save Profile
+                  </button>
+                </div>
+              </div>
+              
+              <div class="card p-6">
+                <h3 class="text-lg font-bold mb-4 text-gray-800">
+                  <i class="fas fa-chart-line text-green-500 mr-2"></i>
+                  Your Activity
+                </h3>
+                <div class="grid grid-cols-2 gap-4 text-center">
+                  <div class="p-4 bg-blue-50 rounded-lg">
+                    <p class="text-3xl font-bold text-blue-600">${Object.values(AppState.forms).filter(f => f !== null).length}</p>
+                    <p class="text-sm text-gray-600">Forms Created</p>
+                  </div>
+                  <div class="p-4 bg-green-50 rounded-lg">
+                    <p class="text-3xl font-bold text-green-600">${(Utils.getFromLocalStorage('budget')?.expenses || []).length}</p>
+                    <p class="text-sm text-gray-600">Budget Entries</p>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="card p-6">
+                <h3 class="text-lg font-bold mb-4 text-gray-800">
+                  <i class="fas fa-cog text-gray-500 mr-2"></i>
+                  Settings
+                </h3>
+                <div class="space-y-3">
+                  <button onclick="Profile.exportData()" class="w-full p-3 bg-blue-50 rounded-lg text-left hover:bg-blue-100 transition">
+                    <i class="fas fa-download text-blue-500 mr-2"></i>
+                    Export My Data
+                  </button>
+                  <button onclick="Profile.clearData()" class="w-full p-3 bg-red-50 rounded-lg text-left hover:bg-red-100 transition">
+                    <i class="fas fa-trash text-red-500 mr-2"></i>
+                    Clear All Data
+                  </button>
+                </div>
+              </div>
+              
+              <div class="card p-6 bg-gray-50">
+                <h3 class="text-lg font-bold mb-2 text-gray-800">About POWER PLAY</h3>
+                <p class="text-sm text-gray-600 mb-3">
+                  POWER PLAY Resource Center helps individuals navigate housing challenges 
+                  through education, advocacy, and tools.
+                </p>
+                <p class="text-sm text-gray-600">
+                  <i class="fas fa-map-marker-alt text-blue-500 mr-2"></i>
+                  Albuquerque, New Mexico
+                </p>
+                <p class="text-sm text-gray-600">
+                  <i class="fas fa-phone text-blue-500 mr-2"></i>
+                  (505) 595-7861
+                </p>
+                <p class="text-sm text-gray-600 mt-3">Version 1.0.0</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    // ===== FORM SCREENS =====
+    const FormScreens = {
+      equifax() {
+        return `
+          <div class="content-area fade-in">
+            <div class="bg-white p-4 shadow-sm mb-4 flex items-center justify-between">
+              <div>
+                <h1 class="text-xl font-bold text-gray-800">Equifax Housing Dispute</h1>
+                <p class="text-sm text-gray-600">Dispute rental & eviction errors</p>
+              </div>
+              <button onclick="App.navigate('forms')" class="btn-secondary">
+                <i class="fas fa-arrow-left mr-2"></i>Back
+              </button>
+            </div>
+            
+            <form id="equifaxForm" class="px-4 space-y-4" onsubmit="Forms.submitEquifax(event)">
+              <!-- Personal Information -->
+              <div class="form-section">
+                <h3 class="text-lg font-bold mb-3 text-gray-800">Personal Information</h3>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-sm font-semibold mb-1">First Name *</label>
+                    <input type="text" name="firstName" required>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold mb-1">Last Name *</label>
+                    <input type="text" name="lastName" required>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-1">SSN *</label>
+                  <input type="text" name="ssn" placeholder="XXX-XX-XXXX" pattern="\\d{3}-\\d{2}-\\d{4}" required>
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-1">Current Address *</label>
+                  <input type="text" name="currentAddress" required>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                  <div>
+                    <label class="block text-sm font-semibold mb-1">City *</label>
+                    <input type="text" name="city" required>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold mb-1">State *</label>
+                    <input type="text" name="state" maxlength="2" required>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold mb-1">ZIP *</label>
+                    <input type="text" name="zip" pattern="\\d{5}" required>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-sm font-semibold mb-1">Phone *</label>
+                    <input type="tel" name="phone" required>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold mb-1">Email *</label>
+                    <input type="email" name="email" required>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Dispute Type -->
+              <div class="form-section">
+                <h3 class="text-lg font-bold mb-3 text-gray-800">Dispute Type</h3>
+                <select name="disputeType" class="w-full">
+                  <option value="eviction">Eviction Record</option>
+                  <option value="rental_debt">Rental Debt/Collections</option>
+                  <option value="criminal">Criminal Record on Screening</option>
+                  <option value="identity">Identity Error/Mixed File</option>
+                </select>
+              </div>
+              
+              <!-- Account Information -->
+              <div class="form-section">
+                <h3 class="text-lg font-bold mb-3 text-gray-800">Account Information</h3>
+                <div>
+                  <label class="block text-sm font-semibold mb-1">Account Number *</label>
+                  <input type="text" name="accountNumber" required>
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-1">Creditor Name</label>
+                  <input type="text" name="creditorName">
+                </div>
+              </div>
+              
+              <!-- Dispute Details -->
+              <div class="form-section">
+                <h3 class="text-lg font-bold mb-3 text-gray-800">Dispute Details</h3>
+                <div>
+                  <label class="block text-sm font-semibold mb-1">Dispute Reason *</label>
+                  <select name="disputeReason" required>
+                    <option value="">Select a reason</option>
+                    <option value="Information is not mine">Information is not mine</option>
+                    <option value="Account paid in full">Account paid in full</option>
+                    <option value="Case dismissed">Case dismissed</option>
+                    <option value="Eviction filed in error">Eviction filed in error</option>
+                    <option value="Identity theft">Identity theft</option>
+                    <option value="Incorrect amount">Incorrect amount</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-1">Detailed Explanation * (min 50 characters)</label>
+                  <textarea name="disputeExplanation" rows="4" minlength="50" required placeholder="Provide specific details about why this information is incorrect..."></textarea>
+                </div>
+              </div>
+              
+              <!-- Submit -->
+              <div class="pb-4">
+                <button type="submit" class="btn-primary w-full text-lg py-4">
+                  <i class="fas fa-file-pdf mr-2"></i>Generate PDF
+                </button>
+              </div>
+            </form>
+          </div>
+        `;
+      },
+      
+      metro2() {
+        return `
+          <div class="content-area fade-in">
+            <div class="bg-white p-4 shadow-sm mb-4 flex items-center justify-between">
+              <div>
+                <h1 class="text-xl font-bold text-gray-800">METRO 2 Compliance</h1>
+                <p class="text-sm text-gray-600">Verify credit data reporting accuracy</p>
+              </div>
+              <button onclick="App.navigate('forms')" class="btn-secondary">
+                <i class="fas fa-arrow-left mr-2"></i>Back
+              </button>
+            </div>
+            
+            <div class="px-4 space-y-4">
+              <div class="card p-4 bg-purple-50">
+                <h3 class="font-bold mb-2">What is METRO 2?</h3>
+                <p class="text-sm text-gray-700">
+                  METRO 2 is the standard format used by credit reporting agencies to exchange 
+                  consumer credit information. This form verifies that your account data is 
+                  reported correctly according to METRO 2 standards.
+                </p>
+              </div>
+            </div>
+            
+            <form id="metro2Form" class="px-4 space-y-4 mt-4" onsubmit="Forms.submitMetro2(event)">
+              <!-- Consumer Information -->
+              <div class="form-section">
+                <h3 class="text-lg font-bold mb-3 text-gray-800">Consumer Information</h3>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-sm font-semibold mb-1">First Name *</label>
+                    <input type="text" name="firstName" required>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold mb-1">Last Name *</label>
+                    <input type="text" name="lastName" required>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-1">SSN *</label>
+                  <input type="text" name="ssn" placeholder="XXX-XX-XXXX" required>
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-1">Current Address *</label>
+                  <input type="text" name="currentAddress" required>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                  <div>
+                    <label class="block text-sm font-semibold mb-1">City *</label>
+                    <input type="text" name="city" required>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold mb-1">State *</label>
+                    <input type="text" name="state" maxlength="2" required>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold mb-1">ZIP *</label>
+                    <input type="text" name="zip" required>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Reporting Institution -->
+              <div class="form-section">
+                <h3 class="text-lg font-bold mb-3 text-gray-800">Reporting Institution</h3>
+                <div>
+                  <label class="block text-sm font-semibold mb-1">Institution Name *</label>
+                  <input type="text" name="institutionName" required>
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-1">METRO 2 Subscriber Code *</label>
+                  <input type="text" name="metro2Code" required>
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-1">Report Frequency</label>
+                  <select name="reportFrequency">
+                    <option value="monthly">Monthly</option>
+                    <option value="quarterly">Quarterly</option>
+                    <option value="biannually">Bi-Annually</option>
+                    <option value="annually">Annually</option>
+                  </select>
+                </div>
+              </div>
+              
+              <!-- Account Information -->
+              <div class="form-section">
+                <h3 class="text-lg font-bold mb-3 text-gray-800">Account Information</h3>
+                <div>
+                  <label class="block text-sm font-semibold mb-1">Account Number *</label>
+                  <input type="text" name="accountNumber" required>
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-1">Account Status *</label>
+                  <select name="accountStatus" required>
+                    <option value="">Select status</option>
+                    <option value="open">Open</option>
+                    <option value="closed_by_consumer">Closed by Consumer</option>
+                    <option value="closed_by_creditor">Closed by Creditor</option>
+                    <option value="delinquent">Delinquent</option>
+                  </select>
+                </div>
+              </div>
+              
+              <!-- Data Accuracy -->
+              <div class="form-section">
+                <h3 class="text-lg font-bold mb-3 text-gray-800">Data Accuracy Concerns</h3>
+                <div>
+                  <label class="block text-sm font-semibold mb-1">Accuracy Concern *</label>
+                  <textarea name="accuracyConcern" rows="3" required placeholder="What data is inaccurate or missing?"></textarea>
+                </div>
+              </div>
+              
+              <!-- Disputed Fields -->
+              <div class="form-section" id="disputedFieldsSection">
+                <h3 class="text-lg font-bold mb-3 text-gray-800">Disputed Fields</h3>
+                <div class="space-y-3 mb-4">
+                  <input type="text" id="fieldName" placeholder="Field Name (e.g., Payment Status)">
+                  <input type="text" id="reportedValue" placeholder="Reported Value">
+                  <input type="text" id="correctValue" placeholder="Correct Value">
+                  <button type="button" onclick="Forms.addDisputedField()" class="btn-secondary w-full">
+                    <i class="fas fa-plus mr-2"></i>Add Field
+                  </button>
+                </div>
+                <div id="disputedFieldsList" class="space-y-2"></div>
+              </div>
+              
+              <!-- Agreement -->
+              <div class="form-section">
+                <label class="flex items-start">
+                  <input type="checkbox" name="agreeToCompliance" required class="mt-1 mr-2">
+                  <span class="text-sm text-gray-700">
+                    I certify that I am the account owner or authorized representative and request 
+                    verification of the accuracy of information reported according to METRO 2 standards.
+                  </span>
+                </label>
+              </div>
+              
+              <!-- Submit -->
+              <div class="pb-4">
+                <button type="submit" class="btn-primary w-full text-lg py-4">
+                  <i class="fas fa-file-pdf mr-2"></i>Generate PDF
+                </button>
+              </div>
+            </form>
+          </div>
+        `;
+      }
+    };
+
+    // ===== APP CONTROLLER =====
+    const App = {
+      init() {
+        this.render();
+        this.registerServiceWorker();
+        this.checkInstallPrompt();
+      },
+      
+      navigate(screen) {
+        AppState.currentScreen = screen;
+        this.render();
+        window.scrollTo(0, 0);
+      },
+      
+      openForm(formId) {
+        AppState.currentScreen = `form_${formId}`;
+        this.render();
+      },
+      
+      render() {
+        const app = document.getElementById('app');
+        let content = '';
+        
+        switch(AppState.currentScreen) {
+          case 'home':
+            content = Screens.home();
+            break;
+          case 'forms':
+            content = Screens.forms();
+            break;
+          case 'budget':
+            content = Screens.budget();
+            setTimeout(() => Budget.renderChart(), 100);
+            break;
+          case 'resources':
+            content = Screens.resources();
+            break;
+          case 'profile':
+            content = Screens.profile();
+            break;
+          case 'form_equifax':
+            content = FormScreens.equifax();
+            break;
+          case 'form_metro2':
+            content = FormScreens.metro2();
+            break;
+          default:
+            content = `<div class="p-8 text-center">
+              <h2 class="text-2xl font-bold mb-4">Coming Soon</h2>
+              <p class="text-gray-600 mb-4">This form is being developed</p>
+              <button onclick="App.navigate('forms')" class="btn-primary">Back to Forms</button>
+            </div>`;
+        }
+        
+        app.innerHTML = content + Components.navigationBar();
+      },
+      
+      registerServiceWorker() {
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('sw.js')
+            .then(() => console.log('Service Worker registered'))
+            .catch(err => console.log('Service Worker registration failed', err));
+        }
+      },
+      
+      checkInstallPrompt() {
+        let deferredPrompt;
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          
+          const installPrompt = document.createElement('div');
+          installPrompt.className = 'install-prompt fade-in';
+          installPrompt.innerHTML = `
+            <div class="flex items-center justify-between">
+              <div class="mr-4">
+                <p class="font-semibold">Install POWER PLAY</p>
+                <p class="text-sm text-gray-600">Access offline anytime</p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="this.parentElement.parentElement.parentElement.remove()" class="btn-secondary px-3 py-2 text-sm">
+                  Later
+                </button>
+                <button id="installBtn" class="btn-primary px-3 py-2 text-sm">
+                  Install
+                </button>
+              </div>
+            </div>
+          `;
+          document.body.appendChild(installPrompt);
+          
+          document.getElementById('installBtn').addEventListener('click', async () => {
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            installPrompt.remove();
+          });
+        });
+      }
+    };
+
+    // ===== BUDGET CONTROLLER =====
+    const Budget = {
+      disputedFields: [],
+      
+      saveIncome() {
+        const income = parseFloat(document.getElementById('monthlyIncome').value) || 0;
+        const budget = Utils.getFromLocalStorage('budget') || { expenses: [] };
+        budget.income = income;
+        Utils.saveToLocalStorage('budget', budget);
+        Utils.showToast('Income saved!', 'success');
+        App.navigate('budget');
+      },
+      
+      addExpense() {
+        const category = document.getElementById('expenseCategory').value;
+        const amount = parseFloat(document.getElementById('expenseAmount').value);
+        
+        if (!category || !amount) {
+          Utils.showToast('Please fill in all fields', 'error');
+          return;
+        }
+        
+        const budget = Utils.getFromLocalStorage('budget') || { income: 0, expenses: [] };
+        budget.expenses.push({ category, amount });
+        Utils.saveToLocalStorage('budget', budget);
+        Utils.showToast('Expense added!', 'success');
+        
+        document.getElementById('expenseCategory').value = '';
+        document.getElementById('expenseAmount').value = '';
+        
+        App.navigate('budget');
+      },
+      
+      removeExpense(index) {
+        if (confirm('Remove this expense?')) {
+          const budget = Utils.getFromLocalStorage('budget');
+          budget.expenses.splice(index, 1);
+          Utils.saveToLocalStorage('budget', budget);
+          Utils.showToast('Expense removed', 'success');
+          App.navigate('budget');
+        }
+      },
+      
+      renderChart() {
+        const budget = Utils.getFromLocalStorage('budget') || { expenses: [] };
+        if (budget.expenses.length === 0) return;
+        
+        const canvas = document.getElementById('budgetChart');
+        if (!canvas) return;
+        
+        const ctx = canvas.getContext('2d');
+        
+        const categories = budget.expenses.map(e => e.category);
+        const amounts = budget.expenses.map(e => e.amount);
+        
+        new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: categories,
+            datasets: [{
+              data: amounts,
+              backgroundColor: [
+                '#0e6efb', '#10b981', '#f59e0b', '#ef4444', 
+                '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'
+              ]
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: {
+                position: 'bottom'
+              }
+            }
+          }
+        });
+      },
+      
+      generatePDF() {
+        const budget = Utils.getFromLocalStorage('budget') || { income: 0, expenses: [] };
+        PDFGenerator.generateBudgetPDF(budget);
+      },
+      
+      reset() {
+        if (confirm('Reset all budget data? This cannot be undone.')) {
+          Utils.saveToLocalStorage('budget', { income: 0, expenses: [] });
+          Utils.showToast('Budget reset', 'success');
+          App.navigate('budget');
+        }
+      }
+    };
+
+    // ===== FORMS CONTROLLER =====
+    const Forms = {
+      disputedFields: [],
+      
+      submitEquifax(e) {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const data = Object.fromEntries(formData);
+        
+        AppState.forms.equifax = data;
+        PDFGenerator.generateEquifaxPDF(data);
+      },
+      
+      submitMetro2(e) {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const data = Object.fromEntries(formData);
+        data.disputedFields = this.disputedFields;
+        
+        if (this.disputedFields.length === 0) {
+          Utils.showToast('Please add at least one disputed field', 'error');
+          return;
+        }
+        
+        AppState.forms.metro2 = data;
+        PDFGenerator.generateMetro2PDF(data);
+      },
+      
+      addDisputedField() {
+        const fieldName = document.getElementById('fieldName').value;
+        const reportedValue = document.getElementById('reportedValue').value;
+        const correctValue = document.getElementById('correctValue').value;
+        
+        if (!fieldName || !reportedValue || !correctValue) {
+          Utils.showToast('Please fill in all field information', 'error');
+          return;
+        }
+        
+        this.disputedFields.push({ fieldName, reportedValue, correctValue });
+        
+        document.getElementById('fieldName').value = '';
+        document.getElementById('reportedValue').value = '';
+        document.getElementById('correctValue').value = '';
+        
+        this.renderDisputedFields();
+        Utils.showToast('Field added', 'success');
+      },
+      
+      removeDisputedField(index) {
+        this.disputedFields.splice(index, 1);
+        this.renderDisputedFields();
+      },
+      
+      renderDisputedFields() {
+        const list = document.getElementById('disputedFieldsList');
+        if (!list) return;
+        
+        list.innerHTML = this.disputedFields.map((field, idx) => `
+          <div class="p-3 bg-purple-50 rounded-lg">
+            <div class="flex justify-between items-start">
+              <div class="flex-1">
+                <p class="font-semibold text-gray-800">${field.fieldName}</p>
+                <p class="text-sm text-gray-600">Reported: ${field.reportedValue}</p>
+                <p class="text-sm text-gray-600">Correct: ${field.correctValue}</p>
+              </div>
+              <button type="button" onclick="Forms.removeDisputedField(${idx})" class="text-red-500 hover:text-red-700">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+    };
+
+    // ===== PROFILE CONTROLLER =====
+    const Profile = {
+      saveProfile() {
+        const profile = {
+          name: document.getElementById('profileName').value,
+          email: document.getElementById('profileEmail').value,
+          phone: document.getElementById('profilePhone').value
+        };
+        
+        Utils.saveToLocalStorage('userProfile', profile);
+        Utils.showToast('Profile saved!', 'success');
+        App.navigate('profile');
+      },
+      
+      exportData() {
+        const allData = {
+          profile: Utils.getFromLocalStorage('userProfile'),
+          budget: Utils.getFromLocalStorage('budget'),
+          forms: AppState.forms,
+          exportDate: new Date().toISOString()
+        };
+        
+        const dataStr = JSON.stringify(allData, null, 2);
+        const dataBlob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(dataBlob);
+        
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'power-play-data.json';
+        link.click();
+        
+        Utils.showToast('Data exported!', 'success');
+      },
+      
+      clearData() {
+        if (confirm('Clear all data? This cannot be undone.')) {
+          localStorage.clear();
+          AppState.forms = {};
+          Utils.showToast('All data cleared', 'success');
+          App.navigate('home');
+        }
+      }
+    };
+
+    // ===== INITIALIZE APP =====
+    document.addEventListener('DOMContentLoaded', () => {
+      App.init();
+    });
+  </script>
+</body>
+</html>
